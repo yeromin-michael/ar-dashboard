@@ -317,9 +317,11 @@ function pageOverview() {
   const pd = pastDueByCustomer();
   const top = Object.entries(pd).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8)
     .map(([id, v]) => ({ id, label: custName(id), value: v }));
-  const months = uniq(D.collections.map(c => c.date.slice(0, 7))).sort().slice(-10);
+  const months = uniq(D.collections.map(c => c.date.slice(0, 7))).sort().slice(-6);
   const cash = months.map(m => sum(D.collections.filter(c => c.date.startsWith(m)), c => usd(c.amount, c.currency)));
   const usdFmt = (v, full) => full ? money(v, 'USD', 0) : compact(v);
+  // The as-of month is usually still open, so say so: a low last bar is not a drop in collections.
+  const partial = months[months.length - 1] === D.meta.as_of.slice(0, 7) ? ` · ${ymShort(D.meta.as_of.slice(0, 7))} is month to date` : '';
 
   const custTable = h('div');
   const paintCust = () => put(custTable, table([
@@ -352,7 +354,7 @@ function pageOverview() {
       chartCard('Top past-due customers', 'USD equivalent · click a bar to open the customer',
         (box, W) => top.length ? hbars(box, W, top, usdFmt, cssVar('--c1'), it => go('c/' + it.id)) : box.append(h('div', { class: 'empty' }, 'Nothing past due.')),
         () => table([{ label: 'Customer', get: r => r.label }, { label: 'Past due (USD eq.)', num: true, get: r => money(r.value, 'USD', 0) }], top))),
-    chartCard('Cash collected by month', fxNote(),
+    chartCard('Cash collected, last 6 months', fxNote() + partial,
       (box, W) => columns(box, W, months.map(ymShort), [{ label: 'Collected', color: cssVar('--c1'), values: cash }], usdFmt),
       () => table([{ label: 'Month', get: r => ymLabel(r[0]) }, { label: 'Collected (USD eq.)', num: true, get: r => money(r[1], 'USD', 0) }], months.map((m, i) => [m, cash[i]]))),
     h('section', { class: 'card' },
@@ -836,6 +838,12 @@ function applyTheme(t) {
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 
+// Small screens only: the customer list is collapsed so the page content comes first.
+function toggleCustomers(open) {
+  document.querySelector('.sidebar').classList.toggle('cust-open', open);
+  document.getElementById('cust-toggle').setAttribute('aria-expanded', String(open));
+}
+
 async function boot() {
   applyTheme(store.get('ar.theme', null));
   document.getElementById('theme-btn').addEventListener('click', () => {
@@ -859,7 +867,9 @@ async function boot() {
   document.getElementById('asof-pill').textContent = 'As of ' + fmtDate(D.meta.as_of);
   document.getElementById('version').textContent = `v${D.meta.version} · built ${D.meta.generated_at.slice(0, 10)}`;
   document.getElementById('cust-search').addEventListener('input', renderNav);
-  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+  document.getElementById('cust-toggle').addEventListener('click', e =>
+    toggleCustomers(e.currentTarget.getAttribute('aria-expanded') !== 'true'));
+  window.addEventListener('hashchange', () => { toggleCustomers(false); render(); window.scrollTo(0, 0); });
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
