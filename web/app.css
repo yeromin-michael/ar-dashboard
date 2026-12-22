@@ -50,6 +50,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .nav a.active, .cust-list a.active { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
 .nav small { font-size: 11px; color: var(--muted); font-weight: 400; }
 .side-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 12px 18px 6px; }
+.cust-toggle { display: none; }
+.cust-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .cust-search { margin: 0 12px 6px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--s2); font-size: 13px; }
 .cust-list { overflow-y: auto; flex: 1; padding: 0 8px 8px; }
 .cust-list a .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--critical); flex-shrink: 0; }
@@ -161,7 +163,16 @@ textarea.serials { width: 100%; min-height: 90px; padding: 8px 10px; border: 1px
   .nav { flex-direction: row; overflow-x: auto; }
   .nav a { white-space: nowrap; }
   .nav small { display: none; }
-  .cust-list { max-height: 160px; }
+  .brand { padding: 12px 16px 8px; border-bottom: none; display: flex; align-items: baseline; gap: 8px; }
+  .nav { padding: 0 8px 8px; }
+  .cust-toggle { display: flex; justify-content: space-between; margin: 0 16px 10px; padding: 7px 10px; font-size: 13px;
+    color: var(--text2); background: var(--s2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  .cust-toggle::after { content: "▾"; }
+  .cust-toggle[aria-expanded="true"]::after { content: "▴"; }
+  .cust-panel, .side-label, .version { display: none; }
+  .cust-open .cust-panel { display: flex; }
+  .cust-open .version { display: block; }
+  .cust-list { max-height: 240px; }
   .grid2 { grid-template-columns: 1fr; }
   .topbar, .content { padding-left: 16px; padding-right: 16px; }
   .filters input[type=search] { min-width: 0; flex: 1 1 100%; }

@@ -11,9 +11,12 @@
   <nav class="sidebar" aria-label="Main">
     <div class="brand"><b>AR Dashboard</b><span id="source-label">Loading…</span></div>
     <div class="nav" id="nav"></div>
-    <div class="side-label">Customers</div>
-    <input class="cust-search" id="cust-search" type="search" placeholder="Find customer…" aria-label="Find customer">
-    <div class="cust-list" id="cust-list"></div>
+    <button class="cust-toggle" id="cust-toggle" type="button" aria-expanded="false" aria-controls="cust-panel">Customers</button>
+    <div class="cust-panel" id="cust-panel">
+      <div class="side-label">Customers</div>
+      <input class="cust-search" id="cust-search" type="search" placeholder="Find customer…" aria-label="Find customer">
+      <div class="cust-list" id="cust-list"></div>
+    </div>
     <div class="version" id="version"></div>
   </nav>
   <div class="main">
