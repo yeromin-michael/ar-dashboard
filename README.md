@@ -48,7 +48,7 @@ Sign conventions: payments must be positive. If your export shows receipts as ne
 
 | Connector | Status |
 |---|---|
-| `sample` | Fictional, deterministic demo data |
+| `sample` | Fictional demo data. Rolls forward with the date; closed months do not change between builds |
 | `file` | CSV / XLSX + column mapping |
 | `stripe` | Stub: interface defined, not implemented |
 

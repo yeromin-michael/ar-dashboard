@@ -102,7 +102,7 @@ function table(cols, rows, opts = {}) {
     onclick: opts.onRow ? () => opts.onRow(r) : null,
   }, cols.map(c => h('td', { class: (c.num ? 'num ' : '') + (c.muted ? 'muted' : '') }, c.get(r))))));
   const foot = opts.totals ? h('tfoot', {}, opts.totals.map(t => h('tr', { class: 'total' }, cols.map((c, i) => h('td', { class: c.num ? 'num' : null }, t[i] ?? ''))))) : null;
-  return h('div', { class: 'table-wrap' }, h('table', {}, thead, body, foot));
+  return h('div', { class: 'table-wrap' }, h('table', { class: cols.length > 12 ? 'dense' : null }, thead, body, foot));
 }
 
 function select(id, options, onchange, label) {

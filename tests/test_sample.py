@@ -1,7 +1,10 @@
 import json
-from datetime import date
+from collections import defaultdict
+from datetime import date, timedelta
 
-from ar.aging import open_items
+import pytest
+
+from ar.aging import dso, open_items
 from ar.connectors.sample import load
 from build import compute
 
@@ -63,5 +66,69 @@ def test_whats_next_renewal_handles_leap_day():
     ds.invoices.append(Invoice("LEAP", ds.customers[0].id, "Inc", date(2028, 2, 29), date(2028, 3, 30), "USD", 1.0, kind="deferred"))
     ds.actions.clear()
     from ar.connectors.sample import _actions
-    import random
-    _actions(ds, date(2028, 12, 1), random.Random(1))                 # must not raise on 29 Feb + 1 year
+    _actions(ds, date(2028, 12, 1))                 # must not raise on 29 Feb + 1 year
+
+
+# --- The past must not change when the as-of date moves ---
+
+FX = {"EUR": 1.08, "ILS": 0.27}
+DAYS = [date(2026, 6, 1) + timedelta(days=n) for n in range(0, 420, 5)] + \
+       [date(2026, 12, 30), date(2026, 12, 31), date(2027, 1, 1), date(2027, 2, 28), date(2027, 3, 1)]
+
+
+@pytest.fixture(scope="module")
+def by_day():
+    return {d: load({"seed": 7}, d) for d in sorted(DAYS)}
+
+
+def test_records_never_change_or_appear_in_the_past(by_day):
+    days = list(by_day)
+    for d1, d2 in zip(days, days[1:]):
+        old, new = by_day[d1], by_day[d2]
+        window = date(d2.year - 1, d2.month, 1)       # oldest month still in the later build
+        assert {i.id: i for i in old.invoices if i.issue_date >= window} == \
+            {i.id: i for i in new.invoices if i.issue_date <= d1}
+        kept = {i.id for i in new.invoices}
+
+        def receipts(ds):   # invoice_id may be filled in later: that is cash application, not a new receipt
+            return {(p.id, p.date, p.amount, p.kind) for p in ds.payments
+                    if p.date <= d1 and p.id.rsplit("-", 1)[0] in kept}
+        assert receipts(old) == receipts(new)
+
+
+def test_closed_months_on_the_overview_are_stable(by_day):
+    """Cash per month in the six months the overview shows, and revenue per closed month."""
+    cash, revenue = {}, {}
+    for d, ds in by_day.items():
+        first = date(d.year + (d.month - 6) // 12, (d.month - 6) % 12 + 1, 1)
+        seen_cash, seen_rev = defaultdict(float), defaultdict(float)
+        for p in ds.payments:
+            if p.kind == "payment" and first <= p.date < d.replace(day=1):
+                seen_cash[p.date.strftime("%Y-%m"), p.currency] += p.amount
+        for r in ds.revenue:
+            if r.month < d.strftime("%Y-%m"):
+                seen_rev[r.month, r.currency] += r.amount
+        for known, seen in ((cash, seen_cash), (revenue, seen_rev)):
+            for key, v in seen.items():
+                assert known.setdefault(key, pytest.approx(v, abs=0.01)) == v, (d, key)
+
+
+def test_kpis_stay_believable_every_day(by_day):
+    for d, ds in by_day.items():
+        assert ds.validate() == []
+        items = open_items(ds, d)
+        assert 30 <= dso(ds, items, d, FX) <= 90, d
+        assert max(i["days_overdue"] for i in items if i["open"] > 0) <= 180, d
+        by_tag = {a.tag: a for a in ds.actions}
+        assert {"Escalation", "Cash application", "Renewal"} <= set(by_tag), d
+        if "Promise to pay" in by_tag:                             # never escalate a customer who just promised to pay
+            assert by_tag["Promise to pay"].customer_id != by_tag["Escalation"].customer_id, d
+
+
+def test_dso_does_not_jump_overnight():
+    vals = []
+    for n in range(45):                                            # crosses a quarter and a year end
+        d = date(2026, 12, 1) + timedelta(days=n)
+        ds = load({"seed": 7}, d)
+        vals.append(dso(ds, open_items(ds, d), d, FX))
+    assert max(abs(a - b) for a, b in zip(vals, vals[1:])) <= 15
