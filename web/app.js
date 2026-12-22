@@ -679,7 +679,7 @@ function pageNext() {
 
 /* ---------- about (demo only) ---------- */
 // Empty linkedin = no link is shown.
-const AUTHOR = { name: 'Michael Yeromin', linkedin: '' };
+const AUTHOR = { name: 'Michael Yeromin', linkedin: 'https://www.linkedin.com/in/michael-yeromin-b977475a/' };
 
 function pageAbout() {
   const link = (key, text) => pageOn(PAGES[key]) ? h('a', { href: '#/' + key }, text) : text;
