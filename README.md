@@ -1,6 +1,52 @@
 # AR Dashboard
 
-Accounts-receivable dashboard for a B2B company: aging, collections, revenue recognition, dunning and per-customer views.
+**An accounts-receivable dashboard that shows who is late, why, and what to do next.**
+
+[**Open the live demo**](https://yeromin-michael.github.io/ar-dashboard/) · [About the project](https://yeromin-michael.github.io/ar-dashboard/#/about) · Built by [Michael Yeromin](https://www.linkedin.com/in/michael-yeromin-b977475a/)
+
+![Overview: total AR, past due, DSO, aging by currency and cash collected](docs/overview.png)
+
+*All companies, people and amounts are fictional. Late payers are over-represented on purpose, to show collection cases.*
+
+## The problem
+
+An aging report says who is late. It does not say what to do next. Before calling a customer, someone still has to check for cash waiting to be applied, an open dispute or a payment already promised, and those answers usually sit in different files. This dashboard puts the balance, the reason and the next action in one place.
+
+## What it answers
+
+| Question | Page |
+|---|---|
+| How much is past due, and what is DSO? | Overview |
+| Which customers and invoices make up the balance? | Receivables |
+| What cash came in, and for which invoices? | Collection |
+| How much revenue is over time and how much at a point in time? | Revenue Rec |
+| Who needs a reminder, and what should it say? | Dunning |
+| What should the team do first today? | Up Next |
+
+**Up Next** turns balances into actions: escalate, apply cash, confirm a promised payment, prepare a renewal.
+
+![Up Next: prioritized collection actions and account news](docs/up-next.png)
+
+**Receivables** shows aging per customer in the original currency.
+
+![Receivables: aging by customer with credits and net balance](docs/receivables.png)
+
+## Decisions behind it
+
+- **Apply cash before chasing.** When an overdue account has unapplied cash, matching it comes before any reminder.
+- **Aging is calculated, never stored.** Days overdue come from the due date and the as-of date on every build.
+- **Currencies are not mixed silently.** Receivables are totalled per currency; a single figure is marked as a USD equivalent.
+- **Billing is not revenue.** An annual license invoiced upfront is recognized month by month, and each revenue line is classed as over time or point in time (ASC 606 / IFRS 15).
+
+## Status
+
+Working today: the full dashboard on sample data, and CSV or Excel exports loaded through a column mapping.
+
+Not built yet: user login, a direct ERP connection, and Up Next suggestions generated from real data (today they are loaded from a file). Reminders open as email drafts; nothing is sent automatically.
+
+---
+
+# Technical guide
 
 The repo ships with **synthetic sample data only**. Real data is plugged in through connectors and never committed.
 
