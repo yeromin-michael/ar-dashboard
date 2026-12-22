@@ -56,6 +56,10 @@ What the dashboard does, page by page.
 - **Usage-based billing calculator** (one customer type): for each monthly batch, units × rate per unit + kit/base fee + sales tax = total invoice, with recognized revenue split HW/SW. Month selector.
 - **Device/serial list import** (one customer type): paste or import serials, kept per customer, with a clear button.
 
+### 9. About (demo only)
+- Explains the problem, the questions each page answers, the decisions behind the design, and how the sample data was made.
+- Linked from a one-line note on the overview. Both are hidden when a real data source is connected.
+
 ## Design choices
 | Choice | Why |
 |---|---|
