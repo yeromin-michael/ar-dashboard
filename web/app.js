@@ -299,8 +299,11 @@ const PAGES = {
   revrec: { title: 'Revenue Recognition', sub: 'Recognized revenue by customer and month', nav: 'Revenue Rec', hint: 'By customer', render: pageRevRec, module: 'revenue_recognition' },
   dunning: { title: 'Dunning', sub: 'Overdue accounts and reminder drafts', nav: 'Dunning', hint: 'Reminders', render: pageDunning, module: 'dunning' },
   next: { title: 'Up Next', sub: 'Actions and account digest', nav: 'Up Next', hint: 'Actions', render: pageNext, module: 'whats_next' },
+  about: { title: 'About this project', sub: 'What it does, and the decisions behind it', nav: 'About', hint: 'The project', render: pageAbout, demoOnly: true },
 };
-const pageOn = p => !p.module || moduleOn(p.module);
+// The About page and its banner describe the public demo, so they disappear once real data is loaded.
+const isDemo = () => D.meta.source.startsWith('sample');
+const pageOn = p => (!p.module || moduleOn(p.module)) && (!p.demoOnly || isDemo());
 
 // " · target ≤ 45 days (met)" when the profile sets a target; lower is better for both targets.
 function targetNote(value, target, unit) {
@@ -339,6 +342,7 @@ function pageOverview() {
   paintCust();
 
   return [
+    isDemo() ? h('p', { class: 'demo-note' }, 'Demo with fictional companies. ', h('a', { href: '#/about' }, 'What this is and why it was built')) : null,
     h('div', { class: 'tiles' },
       tile('Total AR', compact(gross), 'USD equivalent, all currencies'),
       tile('Past due', compact(past), gross ? `${(past / gross * 100).toFixed(0)}% of AR` + targetNote(past / gross * 100, tg.past_due_pct, '%') : ''),
@@ -671,6 +675,49 @@ function pageNext() {
   return [h('div', { class: 'filters' },
     h('label', { class: 'note' }, h('input', { type: 'checkbox', checked: !!F['wn-show'], onchange: e => { F['wn-show'] = e.target.checked; paint(); } }), ' Show dismissed'),
     h('span', { class: 'note' }, 'Saved and dismissed state is kept in this browser only.')), out];
+}
+
+/* ---------- about (demo only) ---------- */
+// Empty linkedin = no link is shown.
+const AUTHOR = { name: 'Michael Yeromin', linkedin: '' };
+
+function pageAbout() {
+  const link = (key, text) => pageOn(PAGES[key]) ? h('a', { href: '#/' + key }, text) : text;
+  const block = (title, ...kids) => h('section', { class: 'card prose' }, h('h2', {}, title), kids);
+  const example = D.actions.find(a => a.tag === 'Cash application');
+  const decision = (title, text) => h('li', {}, h('b', {}, title), ' ', text);
+  return [
+    block('The problem',
+      h('p', {}, 'An aging report says who is late. It does not say what to do next. Before calling a customer, someone still has to check for cash waiting to be applied, an open dispute or a payment already promised, and those answers usually sit in different files.'),
+      h('p', {}, 'This dashboard puts the balance, the reason and the next action in one place.'),
+      h('p', { class: 'byline' }, 'Built by ', AUTHOR.linkedin ? h('a', { href: AUTHOR.linkedin, target: '_blank', rel: 'noopener' }, AUTHOR.name) : AUTHOR.name, '.')),
+    block('What it answers',
+      table([{ label: 'Question', get: r => r[0] }, { label: 'Where', get: r => link(r[1], r[2]) }], [
+        ['How much is past due, and what is DSO?', 'overview', 'Overview'],
+        ['Which customers and invoices make up the balance?', 'ar', 'Receivables'],
+        ['What cash came in, and for which invoices?', 'collection', 'Collection'],
+        ['How much revenue is over time and how much at a point in time?', 'revrec', 'Revenue Rec'],
+        ['Who needs a reminder, and what should it say?', 'dunning', 'Dunning'],
+        ['What should the team do first today?', 'next', 'Up Next'],
+      ].filter(r => pageOn(PAGES[r[1]])))),
+    block('Decisions behind it',
+      h('ul', {},
+        decision('Apply cash before chasing.', 'A reminder for an invoice the customer has already paid costs goodwill. When an overdue account has unapplied cash, matching it comes first.'),
+        decision('Aging is calculated, never stored.', 'Days overdue come from the due date and the as-of date on every build, so no one maintains buckets by hand.'),
+        decision('Currencies are not mixed silently.', 'Receivables are totalled per currency. Where one figure is needed, it is marked as a USD equivalent.'),
+        decision('Billing is not revenue.', 'An annual license invoiced upfront is recognized month by month. Each revenue line is classed as over time or point in time, the distinction ASC 606 and IFRS 15 use.')),
+      example ? h('div', { class: 'wn example' },
+        h('div', { class: 'meta' }, 'From today\'s demo data', h('a', { href: '#/c/' + example.customer_id }, custName(example.customer_id))),
+        h('h3', {}, example.title), h('p', {}, example.body)) : null),
+    block('About the data',
+      h('ul', {},
+        h('li', {}, 'Every company, person and amount is fictional. The figures move forward each day, and closed months stay as they were.'),
+        h('li', {}, 'Late payers are over-represented on purpose, to show collection cases. The past-due share is not a benchmark.'),
+        h('li', {}, 'DSO is open receivables divided by the last 90 days of invoicing, times 90. FX rates are fixed.'))),
+    block('Using it with real data',
+      h('p', {}, 'CSV or Excel exports load through a column mapping and are checked before anything is shown. A company profile sets aging buckets, payment terms, collection thresholds and targets.'),
+      h('p', {}, 'Not built yet: user login, a direct ERP connection, and Up Next suggestions generated from real data (today they are loaded from a file). Reminders open as email drafts; nothing is sent automatically.')),
+  ];
 }
 
 function quarterOf(iso) { const [y, m] = iso.split('-').map(Number); return `Q${Math.ceil(m / 3)} ${y}`; }
