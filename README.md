@@ -100,7 +100,18 @@ Sign conventions: payments must be positive. If your export shows receipts as ne
 
 ## Company profile
 
-A profile describes how the company's AR works: entities and currencies, revenue streams (with revenue type and billing model), default payment terms, aging buckets and basis, collections thresholds, modules and targets. It will be filled in by the onboarding form and reviewed before real data is loaded.
+A profile describes how the company's AR works: entities and currencies, revenue streams (with revenue type and billing model), default payment terms, aging buckets and basis, collections thresholds, modules and targets. The client fills it in with the setup form, and it is reviewed before real data is loaded.
+
+### Setup form
+
+`onboarding.html` (on the demo site: [/onboarding.html](https://yeromin-michael.github.io/ar-dashboard/onboarding.html)) is a plain-language form that produces the profile.
+
+- **Nothing leaves the page.** It makes no network requests and uses no browser storage. The client presses **Download profile** and sends the file with their export through their own channel. A test enforces this.
+- **Review loop.** Open the client's file with **Open a saved profile**, adjust it, and download it again. Fields the form doesn't know are listed and dropped.
+- **Same rules as the build.** The form checks answers with `web/onboarding-core.js`. CI runs that file under Node against `ar/profile.py` on 39 cases, so the two cannot drift.
+- **Categories.** The client types categories as they appear in the export ("Platform Subscription"). Both the form and the file connector turn them into the same key (`platform_subscription`).
+- **What the form leaves out.** It does not ask for FX rates; add a rate to `config.json` `fx_to_usd` for each non-USD currency. The column mapping is also left out; it is prepared from the export.
+- Save the received file as `data/private/profile.json`. Notes and sign-off are kept in `_`-prefixed fields, which the build ignores.
 
 - Start from `profiles/example.json` (fictional). Keep the real one in `data/private/`, because it is client-confidential.
 - Point `config.json` at it with `"profile": "data/private/profile.json"`, or pass `--profile`.

@@ -156,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copytree(ROOT / "web", out, dirs_exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    # rules and defaults for the setup form (web/onboarding.html); a script, so the page also works from file://
+    (out / "profile-schema.js").write_text(
+        "window.PROFILE_SCHEMA = " + json.dumps(profile.schema(), indent=1) + ";\n", encoding="utf-8")
     k = data["kpis"]
     print(f"built {out/'data.json'}: {len(data['customers'])} customers, "
           f"{len(data['invoices'])} invoices, {k['open_invoices']} open, "

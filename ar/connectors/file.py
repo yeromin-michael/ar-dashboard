@@ -26,7 +26,7 @@ from pathlib import Path
 
 from ..model import (ActionItem, ContractTerm, Customer, Dataset, Invoice,
                      Payment, RevenueLine, UsageBatch)
-from ..profile import due_date
+from ..profile import due_date, slug_key
 
 DEFAULT_DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%d/%m/%y", "%m/%d/%Y", "%d.%m.%Y", "%d %b %y", "%d %b %Y"]
 CURRENCY_SIGNS = {"$": "USD", "€": "EUR", "₪": "ILS"}
@@ -234,7 +234,7 @@ def load_mapping(spec: dict, base: Path, source: str = "file", terms: dict | Non
             ds.invoices.append(Invoice(
                 id=m.text(r, "id", required=True), customer_id=customer_ref(m, r, cur, entity), entity=entity,
                 issue_date=issue, due_date=due, currency=cur, net=net, tax=tax,
-                category=m.text(r, "category", default="subscription").lower(),
+                category=slug_key(m.text(r, "category", default="subscription")),
                 kind=m.text(r, "kind", default="new").lower(),
                 description=m.text(r, "description"), pdf_url=m.text(r, "pdf_url"),
             ))
@@ -272,7 +272,7 @@ def load_mapping(spec: dict, base: Path, source: str = "file", terms: dict | Non
                 month = parse_date(month, formats).strftime("%Y-%m")
             cur = parse_currency(m.raw(r, "currency"), "USD")
             ds.revenue.append(RevenueLine(customer_ref(m, r, cur, "Inc"), month,
-                                          m.text(r, "category", default="subscription").lower(),
+                                          slug_key(m.text(r, "category", default="subscription")),
                                           m.amount(r, "amount", True), cur, m.text(r, "invoice_id") or None,
                                           parse_timing(m.text(r, "timing"))))
         except (ValueError, MappingError) as e:

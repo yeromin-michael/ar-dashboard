@@ -53,6 +53,30 @@ def due_date(issue: date, days: int, basis: str = "net") -> date:
     return issue + timedelta(days=days)
 
 
+def slug_key(text) -> str:
+    """Category name from an export or the form -> profile key: "Platform Subscription" -> "platform_subscription".
+    Mirrored in web/onboarding.js; keep the two in step."""
+    k = re.sub(r"[^a-z0-9]+", "_", str(text or "").strip().lower()).strip("_")
+    if k and not k[0].isalpha():
+        k = "c_" + k
+    return k[:32].rstrip("_")
+
+
+def schema() -> dict:
+    """Defaults, allowed values and limits for the onboarding form (written to dist/profile-schema.json)."""
+    return {
+        "profile_version": PROFILE_VERSION,
+        "defaults": DEFAULTS,
+        "revenue_types": list(REVENUE_TYPES),
+        "billing_models": list(BILLING_MODELS),
+        "aging_bases": list(AGING_BASES),
+        "terms_bases": list(TERMS_BASES),
+        "modules": list(MODULES),
+        "max_bucket_boundaries": MAX_BUCKET_BOUNDARIES,
+        "key_pattern": _KEY.pattern,
+    }
+
+
 def timing_by_category(p: dict) -> dict[str, str]:
     return {s["key"]: s["revenue_type"] for s in p["revenue_streams"]}
 

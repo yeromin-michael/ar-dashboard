@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AR Dashboard: company setup form</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="onboarding.css">
+</head>
+<body class="ob">
+<header class="ob-head">
+  <div class="ob-head-in">
+    <div>
+      <h1>Company setup form</h1>
+      <p class="sub">Tell us how your receivables work, so the dashboard shows your categories, terms and aging the way your team already talks about them.</p>
+    </div>
+    <button class="icon-btn" id="theme-btn" type="button" title="Toggle light/dark">◐ Theme</button>
+  </div>
+</header>
+
+<main class="ob-main">
+  <section class="ob-card ob-intro">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Nothing you type leaves this page.</b> There is no server behind it and nothing is saved in the browser. When you finish, press <b>Download profile</b> and send the file together with your data export.</li>
+      <li>About 15 minutes. Every answer has a sensible default, so leave anything you are unsure about and say so in the notes at the end.</li>
+      <li>Closing or reloading the page clears it. To continue later, download the file and open it again with <b>Open a saved profile</b>.</li>
+    </ul>
+    <div class="ob-actions">
+      <label class="btn" for="open-file">Open a saved profile…</label>
+      <input type="file" id="open-file" accept=".json,application/json" hidden>
+      <button class="btn ghost" type="button" id="reset-btn">Start over</button>
+      <span class="ob-msg" id="open-msg" role="status"></span>
+    </div>
+  </section>
+
+  <form id="ob-form" novalidate autocomplete="off"></form>
+</main>
+
+<footer class="ob-foot" id="ob-foot">
+  <div class="ob-foot-in">
+    <div class="ob-status" id="ob-status" role="status" aria-live="polite"></div>
+    <button class="btn primary" type="button" id="download-btn">Download profile</button>
+  </div>
+  <ul class="ob-errors" id="ob-errors" hidden></ul>
+</footer>
+
+<script src="profile-schema.js"></script>
+<script src="onboarding-core.js"></script>
+<script src="onboarding.js"></script>
+</body>
+</html>
